@@ -58,8 +58,9 @@ RooParametricShapeBinPdf::RooParametricShapeBinPdf(const char *name, const char 
   x_smart->setHashTableSize(1);
 #endif
 
-  RooListProxy obs;
-  obs.add(x.arg());
+  //RooListProxy obs;
+  //obs.add(x.arg());
+  RooArgSet obs(x.arg());
   for (Int_t iBin=0; iBin<xBins; iBin++){
     std::string rangeName  = Form("%s_%s_range_bin%d", GetName(), x.GetName(), iBin);
     if (!x.arg().hasRange(rangeName.c_str())) {
@@ -77,9 +78,13 @@ RooParametricShapeBinPdf::RooParametricShapeBinPdf(const char *name, const char 
 //---------------------------------------------------------------------------
 RooParametricShapeBinPdf::RooParametricShapeBinPdf(const RooParametricShapeBinPdf& other, const char* name) : RooAbsPdf(other, name), 
    x("x", this, other.x),
-   pars("pars",this,RooListProxy()),
-   mypdf("mypdf",this,other.mypdf),
-   myintegrals("myintegrals",this,RooListProxy()),
+   pars("pars", "pars", this),
+   mypdf("mypdf", this, other.mypdf),
+   myintegrals("myintegrals", "myintegrals", this),
+   //x("x", this, other.x),
+   //pars("pars",this,RooListProxy()),
+   //mypdf("mypdf",this,other.mypdf),
+   //myintegrals("myintegrals",this,RooListProxy()),
    xBins(other.xBins),
    xMax(other.xMax),
    xMin(other.xMin)
@@ -89,8 +94,14 @@ RooParametricShapeBinPdf::RooParametricShapeBinPdf(const RooParametricShapeBinPd
     xArray[i] = other.xArray[i];
   }
   
-  pars.add(other.pars);
-  myintegrals.add(other.myintegrals);
+  for (int i = 0; i < other.pars.getSize(); ++i) {
+   pars.add(*other.pars.at(i));
+  }
+  for (int i = 0; i < other.myintegrals.getSize(); ++i) {
+    myintegrals.add(*other.myintegrals.at(i));
+  }
+  //pars.add(other.pars);
+  //myintegrals.add(other.myintegrals);
 }
 //---------------------------------------------------------------------------
 void RooParametricShapeBinPdf::setTH1Binning(const TH1 &_Hnominal){
@@ -166,8 +177,9 @@ Double_t RooParametricShapeBinPdf::analyticalIntegral(Int_t code, const char* ra
   
   Double_t integral = 0.0;
   
-  RooListProxy obs;
-  obs.add(x.arg());
+  RooArgSet obs(x.arg());
+  //RooListProxy obs;
+  //obs.add(x.arg());
   
   if (code==1 && xRangeMin<=xMin && xRangeMax>=xMax){
     integral = getIntegral(xBins)->getVal();
